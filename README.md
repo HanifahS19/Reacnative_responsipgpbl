@@ -1,50 +1,37 @@
-# Welcome to your Expo app 👋
+PATEN – Pariwisata Kabupaten Klaten
+a. Nama Produk
+PATEN (Pariwisata Kabupaten Klaten)
+Aplikasi mobile yang menyediakan informasi lengkap mengenai pariwisata di Kabupaten Klaten.
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+b. Deskripsi Produk
+PATEN adalah aplikasi yang menampilkan berbagai informasi terkait destinasi wisata yang berada di Kabupaten Klaten. Aplikasi ini menyediakan beberapa fitur utama, antara lain:
+Rekomendasi wisata berdasarkan kategori seperti wisata alam, budaya, religi, edukasi, hingga kuliner.
+Halaman maps yang menampilkan titik-titik lokasi wisata berupa marker lengkap dengan nama lokasi, koordinat, serta tombol hapus.
+Heatmap yang menampilkan intensitas sebaran lokasi wisata pada wilayah tertentu.
+List data lokasi wisata yang memuat banyak titik wisata dari Firebase, dan dapat dilakukan operasi edit serta hapus.
+Halaman grafik yang menampilkan statistik jumlah titik wisata dari data Firebase.
+Aplikasi ini dirancang agar pengguna dapat dengan mudah menjelajahi informasi wisata Klaten melalui tampilan yang sederhana, informatif, dan responsif.
 
-## Get started
+c. Komponen Pembangun Produk
+Produk PATEN dibangun menggunakan beberapa komponen utama:
+Firebase Realtime Database
+Untuk menyimpan data nama lokasi, koordinat, akurasi, serta melakukan operasi input, update, dan delete.
+Location & Maps (Google Maps / React Native Maps)
+Digunakan untuk mengambil lokasi terkini pengguna, menampilkan marker, menghapus marker, serta menampilkan heatmap.
+Komponen Form Input & Edit
+Untuk memasukkan data lokasi baru serta mengedit lokasi yang sudah tersimpan.
+React Native + Expo
+Sebagai framework utama pembuatan aplikasi mobile dengan navigasi, UI, dan integrasi Firebase.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+d. Sumber Data
+Aplikasi PATEN memanfaatkan dua jenis sumber data:
+Data Firebase Realtime Database
+Menyimpan nama lokasi
+Koordinat (latitude & longitude)
+Akurasi lokasi
+Data edit dan delete
+Digunakan oleh halaman maps, list data, heatmap, dan grafik
+Data Lokal (Local Data)
+Berupa daftar kategori pariwisata Klaten
+Diambil dari hasil riset Google mengenai tempat wisata populer
+Digunakan pada halaman rekomendasi wisata (Wisata Alam, Budaya, Kuliner, Religi, dsb.)

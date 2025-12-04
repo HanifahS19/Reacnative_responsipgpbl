@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Firebase & Leaflet Heatmap</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+    />
+
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      #map {
+        width: 100vw;
+        height: 100vh;
+      }
+
+      /* Panel cuaca di atas peta */
+      #weather-box {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 1000;
+        background: rgba(15, 23, 42, 0.9); /* dark slate */
+        color: #e5e7eb;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        font-size: 12px;
+        min-width: 170px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      #weather-box img {
+        width: 36px;
+        height: 36px;
+      }
+
+      #weather-box .info {
+        display: flex;
+        flex-direction: column;
+      }
+
+      #weather-box .temp {
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      #weather-box .desc {
+        font-size: 12px;
+        text-transform: capitalize;
+      }
+
+      #weather-box .loc {
+        font-size: 11px;
+        color: #9ca3af;
+        margin-top: 2px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="map"></div>
+
+    <!-- Panel cuaca -->
+    <div id="weather-box">
+      <i class="fa-solid fa-cloud-sun"></i>
+      <div class="info">
+        <span class="temp" id="weather-temp">-- °C</span>
+        <span class="desc" id="weather-desc">Memuat cuaca...</span>
+        <span class="loc" id="weather-loc">Koordinat: -</span>
+      </div>
+    </div>
+
+    <!-- Leaflet -->
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <!-- Plugin Leaflet Heat -->
+    <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+
+    <!-- Firebase v8 -->
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-database.js"></script>
+
+    <script>
+      // Your web app's Firebase configuration
+      const firebaseConfig = {
+        apiKey: "AIzaSyDNX4xcax2GbTn0o91lMgxw2rUSt2zqwLM",
+        authDomain: "reactnative-2025-4ce9e.firebaseapp.com",
+        databaseURL:
+          "https://reactnative-2025-4ce9e-default-rtdb.firebaseio.com",
+        projectId: "reactnative-2025-4ce9e",
+        storageBucket: "reactnative-2025-4ce9e.firebasestorage.app",
+        messagingSenderId: "870168186457",
+        appId: "1:870168186457:web:ba730d7045afcb40012b48",
+      };
+
+      // Initialize Firebase
+      firebase.initializeApp(firebaseConfig);
+      const database = firebase.database();
+
+      // Initialize the map
+      const initialLat = -7.6847557;
+      const initialLng = 110.5615997;
+      const map = L.map("map").setView([initialLat, initialLng], 11);
+
+      // Add a tile layer (the map background) dengan opacity sedikit dikurangi
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        opacity: 0.7, // supaya heatmap lebih kontras
+      }).addTo(map);
+
+      // ====== OPENWEATHER - CUACA BERDASARKAN POSISI PETA ======
+      const WEATHER_API_KEY = "420a59d4500c3bc6360347a9cdcb139a";
+
+      async function updateWeather() {
+        try {
+          const center = map.getCenter();
+          const lat = center.lat;
+          const lon = center.lng;
+
+          // Tampilkan koordinat dulu
+          document.getElementById(
+            "weather-loc"
+          ).textContent = `Koordinat: ${lat.toFixed(3)}, ${lon.toFixed(3)}`;
+
+          const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${WEATHER_API_KEY}&units=metric&lang=id`;
+
+          const res = await fetch(url);
+          if (!res.ok) {
+            throw new Error("HTTP status " + res.status);
+          }
+
+          const data = await res.json();
+          const temp = data.main?.temp;
+          const desc = data.weather && data.weather[0]?.description;
+          const icon = data.weather && data.weather[0]?.icon;
+          const name =
+            data.name && data.name.trim() !== "" ? data.name : "Sekitar lokasi";
+
+          document.getElementById("weather-temp").textContent =
+            (temp !== undefined ? temp.toFixed(1) : "--") + " °C";
+          document.getElementById("weather-desc").textContent =
+            desc || "Tidak ada informasi";
+          document.getElementById(
+            "weather-loc"
+          ).textContent = `${name} (${lat.toFixed(3)}, ${lon.toFixed(3)})`;
+
+          // Tambahkan ikon cuaca jika ada
+          const box = document.getElementById("weather-box");
+          const oldImg = box.querySelector("img");
+          if (oldImg) oldImg.remove();
+          if (icon) {
+            const img = document.createElement("img");
+            img.src = `https://openweathermap.org/img/wn/${icon}@2x.png`;
+            img.alt = "Weather icon";
+            box.insertBefore(img, box.firstChild);
+          }
+        } catch (err) {
+          console.error("Gagal memuat cuaca:", err);
+          document.getElementById("weather-temp").textContent = "-- °C";
+          document.getElementById("weather-desc").textContent =
+            "Gagal memuat cuaca";
+        }
+      }
+
+      // Panggil saat pertama kali
+      updateWeather();
+      // Panggil lagi ketika peta selesai digeser/di-zoom
+      map.on("moveend", updateWeather);
+      // Optional: refresh setiap 5 menit
+      setInterval(updateWeather, 5 * 60 * 1000);
+
+      // ====== HEATMAP DARI FIREBASE ======
+
+      // Get a reference to the database service
+      const pointsRef = database.ref("/points");
+
+      // Ambil query string dari URL (misal ?place=Umbul Ponggok)
+      const params = new URLSearchParams(window.location.search);
+      const place = params.get("place"); // nama tempat yang dikirim dari React Native
+
+      // Simpan marker & heat layer supaya bisa dibersihkan
+      let markers = [];
+      let heatLayer = null;
+
+      // Delete point
+      function deletePoint(key) {
+        if (confirm("Yakin akan menghapus point ini?")) {
+          pointsRef.child(key).remove();
+          // reload page
+          window.location.reload();
+        }
+      }
+
+      // Attach an asynchronous callback to read the data at our posts reference
+      pointsRef.on("value", (e) => {
+        const data = e.val();
+
+        // Bersihkan marker lama
+        markers.forEach((m) => map.removeLayer(m));
+        markers = [];
+
+        // Bersihkan heat layer lama
+        if (heatLayer) {
+          map.removeLayer(heatLayer);
+          heatLayer = null;
+        }
+
+        const heatPoints = [];
+
+        if (data) {
+          Object.keys(data).forEach((key) => {
+            const point = data[key];
+
+            // FILTER: Jika ada query ?place=..., hanya tampilkan lokasi itu saja
+            if (place && point.name !== place) return;
+
+            if (point.coordinates) {
+              const coords = point.coordinates
+                .split(",")
+                .map((v) => parseFloat(v));
+
+              if (!isNaN(coords[0]) && !isNaN(coords[1])) {
+                // Tambahkan marker (opsional, bisa dihapus kalau mau murni heatmap)
+                const marker = L.marker(coords).addTo(map);
+                markers.push(marker);
+
+                const popup = `${point.name}<br>${coords}<br>
+                    <button onclick="deletePoint('${key}')">
+                        <i class="fa-solid fa-trash"></i> Delete
+                    </button>`;
+
+                marker.bindPopup(popup);
+
+                // Tambahkan ke data heatmap: [lat, lng, intensity]
+                // Intensitas = 2 supaya lebih "tebal"
+                heatPoints.push([coords[0], coords[1], 2]);
+
+                // Jika cocok dengan place yang dikirim
+                if (place && point.name === place) {
+                  map.setView(coords, 17);
+                  marker.openPopup();
+                }
+              }
+            }
+          });
+        }
+
+        // Buat heatmap dari semua titik yang tampil
+        if (heatPoints.length > 0) {
+          heatLayer = L.heatLayer(heatPoints, {
+            radius: 40, // lebih besar
+            blur: 25, // lebih lembut
+            maxZoom: 18,
+            minOpacity: 0.5, // jangan terlalu transparan
+            gradient: {
+              0.2: "blue",
+              0.4: "lime",
+              0.6: "yellow",
+              0.8: "orange",
+              1.0: "red",
+            },
+          }).addTo(map);
+
+          // Jika tidak sedang fokus ke satu place tertentu, sesuaikan view ke semua titik
+          if (!place) {
+            const latlngs = heatPoints.map((p) => [p[0], p[1]]);
+            map.fitBounds(latlngs, { padding: [20, 20] });
+          }
+        }
+      });
+    </script>
+  </body>
+</html>
