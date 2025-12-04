@@ -1,13 +1,5 @@
 import React, { useState, useMemo } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  SectionList,
-  SafeAreaView,
-  StatusBar,
-  TouchableOpacity,
-  TextInput,
+import {View,Text,StyleSheet,SectionList, SafeAreaView,StatusBar,TouchableOpacity,TextInput,
 } from "react-native";
 import { router } from "expo-router";
 import { FontAwesome } from "@expo/vector-icons";
@@ -321,7 +313,7 @@ export default function WisataScreen() {
 
       {/* HEADER + SEARCH + CATEGORY CHIPS */}
       <View style={styles.headerContainer}>
-        <Text style={styles.mainTitle}>✨ Wisata Klaten</Text>
+        <Text style={styles.mainTitle}>✨ PATEN (Pariwisata Kabupaten Klaten)</Text>
         <Text style={styles.subtitle}>
           Jelajahi keindahan Klaten ({totalWisata} destinasi)
         </Text>

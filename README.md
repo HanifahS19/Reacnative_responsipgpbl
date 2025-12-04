@@ -35,3 +35,14 @@ Data Lokal (Local Data)
 Berupa daftar kategori pariwisata Klaten
 Diambil dari hasil riset Google mengenai tempat wisata populer
 Digunakan pada halaman rekomendasi wisata (Wisata Alam, Budaya, Kuliner, Religi, dsb.)
+
+Gambar Aplikasi
+![Home Screen](assets/images/1.jpeg)
+![List Data](assets/images/2.jpeg)
+![Map View](assets/images/3.jpeg)
+![Grafik](assets/images/4.jpeg)
+![Gmaps](assets/images/5.jpeg)
+
+
+
+
